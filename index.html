@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የግንባታ ፕሮጀክት የትንታኔ ድረ-ገጽ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f7fc;
+            color: #333;
+            direction: ltr;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab:hover {
+            background: #f0f4ff;
+        }
+        .tab.active {
+            color: #2c5aa0;
+            border-bottom: 3px solid #2c5aa0;
+            background: #f0f4ff;
+        }
+        .panel {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel h2 i {
+            color: #2c5aa0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .amount {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #2c5aa0;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c5aa0;
+        }
+        .card .sub {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-top: 2rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            th, td {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1><i class="fas fa-chart-line"></i> የግንባታ ፕሮጀክት የትንታኔ ድረ-ገጽ</h1>
+        <p>የ "Income" እና "SOS" ሉሆች መረጃ በአሁኑ ጊዜ መሠረት</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="summary">ማጠቃለያ</div>
+            <div class="tab" data-tab="income">Income Sheet</div>
+            <div class="tab" data-tab="sos">SOS Report</div>
+            <div class="tab" data-tab="charts">ግራፎች</div>
+        </div>
+
+        <div class="panel active" id="summary">
+            <h2><i class="fas fa-chart-pie"></i> የፕሮጀክት ማጠቃለያ</h2>
+            <div class="summary-cards">
+                <div class="card">
+                    <h3>ጠቅላላ ገቢ (ትክክለኛ)</h3>
+                    <div class="value">ብር 72.8 ሚ.</div>
+                    <div class="sub">እስከ ይህ ወር ድረስ</div>
+                </div>
+                <div class="card">
+                    <h3>ጠቅላላ ወጪ (ትክክለኛ)</h3>
+                    <div class="value">ብር 158.97 ሚ.</div>
+                    <div class="sub">እስከ ይህ ወር ድረስ</div>
+                </div>
+                <div class="card">
+                    <h3>ትክክለኛ ትርፍ/ጉዳት</h3>
+                    <div class="value">ብር -86.15 ሚ.</div>
+                    <div class="sub">አሁን ያለው ጉዳት</div>
+                </div>
+                <div class="card">
+                    <h3>የተፈፀመ ፊዚካል እድገት</h3>
+                    <div class="value">4.72%</div>
+                    <div class="sub">ከዕቅድ 11.62% አንፃር</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="summaryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel" id="income">
+            <h2><i class="fas fa-file-invoice-dollar"></i> Income Sheet - የገቢ ዝርዝር</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item No.</th>
+                        <th>Work Description</th>
+                        <th>Quantity</th>
+                        <th>Rate (Birr)</th>
+                        <th>Amount (Birr)</th>
+                    </tr>
+                </thead>
+                <tbody id="incomeTableBody">
+                    <!-- ውሂቡ በጃቫስክሪፕት ይጫናል -->
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>ጠቅላላ ገቢ ከ Income Sheet</h3>
+                <div class="value">ብር 18,978,732.41</div>
+                <div class="sub">ከላይ በተዘረዘሩት ዝርዝሮች</div>
+            </div>
+        </div>
+
+        <div class="panel" id="sos">
+            <h2><i class="fas fa-calendar-alt"></i> SOS - ወርሃዊ ሪፖርት ማጠቃለያ</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Income Executed</th>
+                        <th>Expense Executed</th>
+                        <th>Actual Profit</th>
+                        <th>Physical Actual</th>
+                    </tr>
+                </thead>
+                <tbody id="sosTableBody">
+                    <!-- ውሂቡ በጃቫስክሪፕት ይጫናል -->
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>የወሩ ጠቅላላ ገቢ (ትክክለኛ)</h3>
+                <div class="value">ብር 19,059,570.99</div>
+                <div class="sub">የዲሴምበር 2018 ወር መረጃ</div>
+            </div>
+        </div>
+
+        <div class="panel" id="charts">
+            <h2><i class="fas fa-chart-bar"></i> የፕሮጀክት ግራፎች</h2>
+            <div class="chart-container">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+            <div class="chart-container" style="margin-top: 2rem;">
+                <canvas id="profitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>የተሰራው በፋይል sa.xlsx መሰረት | የግንባታ ትንታኔ ስርዓት © 2023</p>
+    </div>
+
+    <script>
+        // የ Income Sheet ውሂብ
+        const incomeData = [
+            { itemNo: "2.3.1", desc: "Fill and compaction the Core zone with clay material", qty: 9657.6, rate: 289.46, amount: 2795488.90 },
+            { itemNo: "2.4.1", desc: "Fill and compaction the Shell zone with selected material", qty: 13282.9, rate: 260.94, amount: 3466039.93 },
+            { itemNo: "2.5.1", desc: "Filter material (Finer) supply and fill(zone 2A)", qty: 2466.09, rate: 1232.8, amount: 3040195.75 },
+            { itemNo: "2.5.2", desc: "Filter material (coarser) supply and fill(zone 2B)", qty: 680.9, rate: 1235.05, amount: 840945.54 },
+            { itemNo: "2.5.4", desc: "Riprap(zone 5)", qty: 1194.04, rate: 811.59, amount: 969070.92 },
+            { itemNo: "2.6.1", desc: "Fill and compaction zone 4 with Rock material", qty: 8780.4, rate: 849.82, amount: 7461759.53 },
+            { itemNo: "2.9.8", desc: "Vibrating wire cable", qty: 307.94, rate: 936, amount: 288231.84 },
+            { itemNo: "2.9.5", desc: "Vibrating Wire settlement sensor", qty: 1, rate: 117000, amount: 117000 }
+        ];
+
+        // የ SOS ውሂብ
+        const sosData = [
+            { period: "Week 1", income: 3482162.29, expense: 10913793.90, profit: -7431631.61, physical: 0.1825 },
+            { period: "Week 2", income: 4475245.86, expense: 9503250.22, profit: -5028004.36, physical: 0.2703 },
+            { period: "Week 3", income: 5566691.09, expense: 10426324.33, profit: -4859633.23, physical: 0.2340 },
+            { period: "Week 4", income: 5535471.74, expense: 9967653.40, profit: -4432181.66, physical: 0.2570 },
+            { period: "Week 5", income: 0, expense: 239543.42, profit: -239543.42, physical: 0 }
+        ];
+
+        // ትር መቀያየር
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Income ሰንጠረዥ መሙላት
+        const incomeTableBody = document.getElementById('incomeTableBody');
+        incomeData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.itemNo}</td>
+                <td>${row.desc}</td>
+                <td>${row.qty.toLocaleString()}</td>
+                <td class="amount">${row.rate.toLocaleString()}</td>
+                <td class="amount">${row.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+            `;
+            incomeTableBody.appendChild(tr);
+        });
+
+        // SOS ሰንጠረዥ መሙላት
+        const sosTableBody = document.getElementById('sosTableBody');
+        sosData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.period}</td>
+                <td class="amount">${row.income.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="amount">${row.expense.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="amount" style="color: ${row.profit < 0 ? '#e74c3c' : '#27ae60'}">${row.profit.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td>${(row.physical * 100).toFixed(2)}%</td>
+            `;
+            sosTableBody.appendChild(tr);
+        });
+
+        // የማጠቃለያ ግራፍ
+        const summaryCtx = document.getElementById('summaryChart').getContext('2d');
+        new Chart(summaryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ገቢ', 'ወጪ', 'ትርፍ/ጉዳት'],
+                datasets: [{
+                    label: 'ብር (ሚሊዮን)',
+                    data: [72.8, 158.97, -86.15],
+                    backgroundColor: ['#2ecc71', '#e74c3c', '#f39c12'],
+                    borderColor: ['#27ae60', '#c0392b', '#e67e22'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toFixed(2)} ሚ.`
+                        }
+                    }
+                }
+            }
+        });
+
+        // የገቢ እና ወጪ ግራፍ
+        const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+        new Chart(incomeExpenseCtx, {
+            type: 'line',
+            data: {
+                labels: sosData.map(r => r.period),
+                datasets: [
+                    {
+                        label: 'ገቢ (ብር)',
+                        data: sosData.map(r => r.income),
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'ወጪ (ብር)',
+                        data: sosData.map(r => r.expense),
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toLocaleString(undefined, {minimumFractionDigits: 2})}`
+                        }
+                    }
+                }
+            }
+        });
+
+        // የትርፍ ግራፍ
+        const profitCtx = document.getElementById('profitChart').getContext('2d');
+        new Chart(profitCtx, {
+            type: 'bar',
+            data: {
+                labels: sosData.map(r => r.period),
+                datasets: [{
+                    label: 'ትርፍ/ጉዳት (ብር)',
+              <!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>የግንባታ ፕሮጀክት የትንታኔ ድረ-ገጽ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f4f7fc;
+            color: #333;
+            direction: ltr;
+        }
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab:hover {
+            background: #f0f4ff;
+        }
+        .tab.active {
+            color: #2c5aa0;
+            border-bottom: 3px solid #2c5aa0;
+            background: #f0f4ff;
+        }
+        .panel {
+            display: none;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel h2 i {
+            color: #2c5aa0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .amount {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #2c5aa0;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            color: #2c3e50;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c5aa0;
+        }
+        .card .sub {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-top: 2rem;
+        }
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            color: #666;
+            border-top: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            th, td {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1><i class="fas fa-chart-line"></i> የግንባታ ፕሮጀክት የትንታኔ ድረ-ገጽ</h1>
+        <p>የ "Income" እና "SOS" ሉሆች መረጃ በአሁኑ ጊዜ መሠረት</p>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="summary">ማጠቃለያ</div>
+            <div class="tab" data-tab="income">Income Sheet</div>
+            <div class="tab" data-tab="sos">SOS Report</div>
+            <div class="tab" data-tab="charts">ግራፎች</div>
+        </div>
+
+        <div class="panel active" id="summary">
+            <h2><i class="fas fa-chart-pie"></i> የፕሮጀክት ማጠቃለያ</h2>
+            <div class="summary-cards">
+                <div class="card">
+                    <h3>ጠቅላላ ገቢ (ትክክለኛ)</h3>
+                    <div class="value">ብር 72.8 ሚ.</div>
+                    <div class="sub">እስከ ይህ ወር ድረስ</div>
+                </div>
+                <div class="card">
+                    <h3>ጠቅላላ ወጪ (ትክክለኛ)</h3>
+                    <div class="value">ብር 158.97 ሚ.</div>
+                    <div class="sub">እስከ ይህ ወር ድረስ</div>
+                </div>
+                <div class="card">
+                    <h3>ትክክለኛ ትርፍ/ጉዳት</h3>
+                    <div class="value">ብር -86.15 ሚ.</div>
+                    <div class="sub">አሁን ያለው ጉዳት</div>
+                </div>
+                <div class="card">
+                    <h3>የተፈፀመ ፊዚካል እድገት</h3>
+                    <div class="value">4.72%</div>
+                    <div class="sub">ከዕቅድ 11.62% አንፃር</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="summaryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel" id="income">
+            <h2><i class="fas fa-file-invoice-dollar"></i> Income Sheet - የገቢ ዝርዝር</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item No.</th>
+                        <th>Work Description</th>
+                        <th>Quantity</th>
+                        <th>Rate (Birr)</th>
+                        <th>Amount (Birr)</th>
+                    </tr>
+                </thead>
+                <tbody id="incomeTableBody">
+                    <!-- ውሂቡ በጃቫስክሪፕት ይጫናል -->
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>ጠቅላላ ገቢ ከ Income Sheet</h3>
+                <div class="value">ብር 18,978,732.41</div>
+                <div class="sub">ከላይ በተዘረዘሩት ዝርዝሮች</div>
+            </div>
+        </div>
+
+        <div class="panel" id="sos">
+            <h2><i class="fas fa-calendar-alt"></i> SOS - ወርሃዊ ሪፖርት ማጠቃለያ</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Income Executed</th>
+                        <th>Expense Executed</th>
+                        <th>Actual Profit</th>
+                        <th>Physical Actual</th>
+                    </tr>
+                </thead>
+                <tbody id="sosTableBody">
+                    <!-- ውሂቡ በጃቫስክሪፕት ይጫናል -->
+                </tbody>
+            </table>
+            <div class="card" style="margin-top: 1.5rem;">
+                <h3>የወሩ ጠቅላላ ገቢ (ትክክለኛ)</h3>
+                <div class="value">ብር 19,059,570.99</div>
+                <div class="sub">የዲሴምበር 2018 ወር መረጃ</div>
+            </div>
+        </div>
+
+        <div class="panel" id="charts">
+            <h2><i class="fas fa-chart-bar"></i> የፕሮጀክት ግራፎች</h2>
+            <div class="chart-container">
+                <canvas id="incomeExpenseChart"></canvas>
+            </div>
+            <div class="chart-container" style="margin-top: 2rem;">
+                <canvas id="profitChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>የተሰራው በፋይል sa.xlsx መሰረት | የግንባታ ትንታኔ ስርዓት © 2023</p>
+    </div>
+
+    <script>
+        // የ Income Sheet ውሂብ
+        const incomeData = [
+            { itemNo: "2.3.1", desc: "Fill and compaction the Core zone with clay material", qty: 9657.6, rate: 289.46, amount: 2795488.90 },
+            { itemNo: "2.4.1", desc: "Fill and compaction the Shell zone with selected material", qty: 13282.9, rate: 260.94, amount: 3466039.93 },
+            { itemNo: "2.5.1", desc: "Filter material (Finer) supply and fill(zone 2A)", qty: 2466.09, rate: 1232.8, amount: 3040195.75 },
+            { itemNo: "2.5.2", desc: "Filter material (coarser) supply and fill(zone 2B)", qty: 680.9, rate: 1235.05, amount: 840945.54 },
+            { itemNo: "2.5.4", desc: "Riprap(zone 5)", qty: 1194.04, rate: 811.59, amount: 969070.92 },
+            { itemNo: "2.6.1", desc: "Fill and compaction zone 4 with Rock material", qty: 8780.4, rate: 849.82, amount: 7461759.53 },
+            { itemNo: "2.9.8", desc: "Vibrating wire cable", qty: 307.94, rate: 936, amount: 288231.84 },
+            { itemNo: "2.9.5", desc: "Vibrating Wire settlement sensor", qty: 1, rate: 117000, amount: 117000 }
+        ];
+
+        // የ SOS ውሂብ
+        const sosData = [
+            { period: "Week 1", income: 3482162.29, expense: 10913793.90, profit: -7431631.61, physical: 0.1825 },
+            { period: "Week 2", income: 4475245.86, expense: 9503250.22, profit: -5028004.36, physical: 0.2703 },
+            { period: "Week 3", income: 5566691.09, expense: 10426324.33, profit: -4859633.23, physical: 0.2340 },
+            { period: "Week 4", income: 5535471.74, expense: 9967653.40, profit: -4432181.66, physical: 0.2570 },
+            { period: "Week 5", income: 0, expense: 239543.42, profit: -239543.42, physical: 0 }
+        ];
+
+        // ትር መቀያየር
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Income ሰንጠረዥ መሙላት
+        const incomeTableBody = document.getElementById('incomeTableBody');
+        incomeData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.itemNo}</td>
+                <td>${row.desc}</td>
+                <td>${row.qty.toLocaleString()}</td>
+                <td class="amount">${row.rate.toLocaleString()}</td>
+                <td class="amount">${row.amount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+            `;
+            incomeTableBody.appendChild(tr);
+        });
+
+        // SOS ሰንጠረዥ መሙላት
+        const sosTableBody = document.getElementById('sosTableBody');
+        sosData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.period}</td>
+                <td class="amount">${row.income.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="amount">${row.expense.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="amount" style="color: ${row.profit < 0 ? '#e74c3c' : '#27ae60'}">${row.profit.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td>${(row.physical * 100).toFixed(2)}%</td>
+            `;
+            sosTableBody.appendChild(tr);
+        });
+
+        // የማጠቃለያ ግራፍ
+        const summaryCtx = document.getElementById('summaryChart').getContext('2d');
+        new Chart(summaryCtx, {
+            type: 'bar',
+            data: {
+                labels: ['ገቢ', 'ወጪ', 'ትርፍ/ጉዳት'],
+                datasets: [{
+                    label: 'ብር (ሚሊዮን)',
+                    data: [72.8, 158.97, -86.15],
+                    backgroundColor: ['#2ecc71', '#e74c3c', '#f39c12'],
+                    borderColor: ['#27ae60', '#c0392b', '#e67e22'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toFixed(2)} ሚ.`
+                        }
+                    }
+                }
+            }
+        });
+
+        // የገቢ እና ወጪ ግራፍ
+        const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+        new Chart(incomeExpenseCtx, {
+            type: 'line',
+            data: {
+                labels: sosData.map(r => r.period),
+                datasets: [
+                    {
+                        label: 'ገቢ (ብር)',
+                        data: sosData.map(r => r.income),
+                        borderColor: '#2c5aa0',
+                        backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'ወጪ (ብር)',
+                        data: sosData.map(r => r.expense),
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toLocaleString(undefined, {minimumFractionDigits: 2})}`
+                        }
+                    }
+                }
+            }
+        });
+
+        // የትርፍ ግራፍ
+        const profitCtx = document.getElementById('profitChart').getContext('2d');
+        new Chart(profitCtx, {
+            type: 'bar',
+            data: {
+                labels: sosData.map(r => r.period),
+                datasets: [{
+                    label: 'ትርፍ/ጉዳት (ብር)',
+                    data: sosData.map(r => r.profit),
+                    backgroundColor: sosData.map(r => r.profit < 0 ? '#e74c3c' : '#2ecc71'),
+                    borderColor: sosData.map(r => r.profit < 0 ? '#c0392b' : '#27ae60'),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toLocaleString(undefined, {minimumFractionDigits: 2})}`
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>      data: sosData.map(r => r.profit),
+                    backgroundColor: sosData.map(r => r.profit < 0 ? '#e74c3c' : '#2ecc71'),
+                    borderColor: sosData.map(r => r.profit < 0 ? '#c0392b' : '#27ae60'),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `ብር ${ctx.raw.toLocaleString(undefined, {minimumFractionDigits: 2})}`
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
